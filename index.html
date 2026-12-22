@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b10" id="themeColorMeta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lógica" />
+  <title>Lógica</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #121622;
+      --surface-2: #191f30;
+      --surface-elev: #141926;
+      --text: #eef2ff;
+      --muted: #8b95b0;
+      --border: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --card-bg: rgba(255, 255, 255, 0.05);
+      --card-bg-hover: rgba(255, 255, 255, 0.085);
+      --backdrop: rgba(0, 0, 0, 0.62);
+      --accent: #7c5cff;
+      --accent-2: #22d3ee;
+      --title-grad-start: #ffffff;
+      --word-color: #fde047;
+      --lg-size: 22px;
+      --math-font: "Cambria Math", "Noto Sans Math", "STIX Two Math", "Segoe UI Symbol", system-ui, serif;
+      --slide-dur: 0.30s;
+      --fade-dur: 0.24s;
+    }
+
+    body.light {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-2: #edf0f7;
+      --surface-elev: #ffffff;
+      --text: #111827;
+      --muted: #64748b;
+      --border: rgba(15, 23, 42, 0.10);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --card-bg: #ffffff;
+      --card-bg-hover: #f1f5f9;
+      --backdrop: rgba(15, 23, 42, 0.38);
+      --accent: #5b42f3;
+      --accent-2: #0891b2;
+      --title-grad-start: #0f172a;
+      --word-color: #ca8a04;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior-y: none;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 14% 14%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 46%),
+        radial-gradient(circle at 86% 86%, color-mix(in srgb, #fde047 9%, transparent), transparent 46%);
+    }
+
+    body.light .bg-glow {
+      background:
+        radial-gradient(circle at 14% 14%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 46%),
+        radial-gradient(circle at 86% 86%, color-mix(in srgb, var(--accent-2) 6%, transparent), transparent 46%);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .view-hidden {
+      display: none !important;
+    }
+
+    .math {
+      font-family: var(--math-font);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ============ HOME VIEW ============ */
+    .home-view {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+      gap: 20px;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform var(--slide-dur) cubic-bezier(0.22, 1, 0.36, 1), opacity var(--fade-dur) ease;
+      will-change: transform, opacity;
+    }
+
+    .home-view.slide-out-left { transform: translateX(-105%); opacity: 0; }
+    .home-view.slide-in-prep-left { transform: translateX(-105%); opacity: 0; transition: none !important; }
+
+    .home-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      min-height: 40px;
+    }
+
+    .home-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      background: linear-gradient(135deg, var(--title-grad-start) 25%, #fde047 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    body.light .home-title {
+      background: linear-gradient(135deg, var(--title-grad-start) 25%, var(--accent-2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .home-header-actions {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease;
+    }
+
+    .btn-icon:active {
+      transform: scale(0.94);
+      background: var(--card-bg-hover);
+    }
+
+    .deck-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .deck-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .deck-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 15px 16px;
+      border-radius: 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.12s ease, border-color 0.2s ease;
+    }
+
+    .deck-item:active {
+      transform: scale(0.99);
+      background: var(--card-bg-hover);
+    }
+
+    .deck-item.active {
+      border-color: var(--accent-2);
+      background: color-mix(in srgb, var(--accent-2) 10%, var(--card-bg));
+    }
+
+    .deck-item.is-guide {
+      margin-bottom: 12px;
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+
+    .deck-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .deck-name {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .deck-meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .deck-example {
+      font-size: 14px;
+      color: var(--muted);
+      font-family: var(--math-font);
+      opacity: 0.85;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    /* ============ GUIDE VIEW ============ */
+    .guide-view {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      will-change: transform, opacity;
+      transition: transform var(--slide-dur) cubic-bezier(0.22, 1, 0.36, 1), opacity var(--fade-dur) ease;
+    }
+
+    .guide-view.slide-in-prep-right { transform: translateX(105%); opacity: 0; transition: none !important; }
+
+    .guide-inner {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: max(22px, env(safe-area-inset-top)) 16px max(34px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .guide-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      margin: 0 0 6px;
+      text-align: center;
+      background: linear-gradient(135deg, var(--title-grad-start) 25%, #fde047 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    body.light .guide-title {
+      background: linear-gradient(135deg, var(--title-grad-start) 25%, var(--accent-2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .guide-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .guide-card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .guide-card-text {
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .guide-examples {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 2px;
+    }
+
+    .guide-example {
+      font-family: var(--math-font);
+      font-size: 17px;
+      line-height: 1.35;
+      color: var(--text);
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 12px;
+      overflow-x: auto;
+    }
+
+    .guide-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .guide-row {
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr);
+      gap: 10px;
+      align-items: baseline;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 14px;
+    }
+
+    .guide-row-key {
+      font-weight: 700;
+      color: var(--accent-2);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .guide-row-val {
+      font-family: var(--math-font);
+      color: var(--text);
+      font-size: 15.5px;
+      line-height: 1.45;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .guide-tables-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .guide-table-wrap {
+      overflow-x: auto;
+    }
+
+    .guide-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--math-font);
+      font-size: 15px;
+      text-align: center;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .guide-table th,
+    .guide-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .guide-table th {
+      color: var(--accent-2);
+      font-weight: 700;
+      background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+    }
+
+    .guide-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .guide-bullets {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14.5px;
+      line-height: 1.48;
+      color: var(--muted);
+    }
+
+    /* ============ STUDY VIEW ============ */
+    .study-view {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      will-change: transform, opacity;
+      transition: transform var(--slide-dur) cubic-bezier(0.22, 1, 0.36, 1), opacity var(--fade-dur) ease;
+    }
+
+    .study-view.slide-in-prep-right { transform: translateX(105%); opacity: 0; transition: none !important; }
+
+    .study-gear-btn {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      right: 12px;
+      z-index: 12;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 70%, transparent);
+      color: var(--muted);
+      opacity: 0.42;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.18s ease, transform 0.14s ease;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .study-gear-btn:active {
+      opacity: 1;
+      transform: scale(0.92);
+    }
+
+    .study-shell {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: max(48px, env(safe-area-inset-top)) 16px max(40px, env(safe-area-inset-bottom));
+      cursor: pointer;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .study-shell::-webkit-scrollbar {
+      display: none;
+    }
+
+    .study-view.pos-top .study-shell {
+      justify-content: flex-start;
+      padding-top: max(64px, calc(env(safe-area-inset-top) + 52px));
+    }
+
+    .study-shell.is-overflowing {
+      justify-content: flex-start;
+      padding-top: max(56px, calc(env(safe-area-inset-top) + 44px));
+    }
+
+    .study-unit {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 14px;
+      will-change: transform, opacity;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+    }
+
+    .lg-cab {
+      font-family: var(--math-font);
+      font-size: calc(var(--lg-size) * 0.72);
+      color: var(--muted);
+      letter-spacing: 0.01em;
+      text-align: center;
+      line-height: 1.4;
+      white-space: pre-line;
+      padding-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .lg-cab.is-deduc {
+      color: var(--accent-2);
+      font-weight: 600;
+      text-align: left;
+      padding-left: 2px;
+    }
+
+    .lg-cab:empty {
+      display: none;
+    }
+
+    .lg-grid {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      column-gap: 12px;
+      row-gap: 0.62em;
+      align-items: baseline;
+      font-size: var(--lg-size);
+      line-height: 1.3;
+      width: 100%;
+    }
+
+    .lg-grid.mode-equiv {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .lg-grid.mode-eval {
+      grid-template-columns: minmax(0, 1fr);
+      text-align: center;
+    }
+
+    .lg-num {
+      font-size: 0.64em;
+      color: var(--muted);
+      text-align: right;
+      min-width: 1.15em;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.8;
+    }
+
+    .lg-form {
+      font-family: var(--math-font);
+      color: var(--text);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .lg-piece {
+      display: inline;
+    }
+
+    .lg-grid.mode-eval .lg-form {
+      text-align: center;
+    }
+
+    .lg-just {
+      font-size: 0.64em;
+      color: var(--muted);
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+
+    .lg-row-prem-end {
+      margin-bottom: 0.55em;
+    }
+
+    .lg-row-result.lg-form {
+      color: var(--word-color);
+      font-weight: 700;
+    }
+
+    .lg-row-given.lg-form {
+      font-weight: 600;
+    }
+
+    .lg-hidden {
+      visibility: hidden;
+    }
+
+    /* ============ DRAWER AJUSTES ============ */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 31;
+      background: var(--surface-elev);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 24px 24px 0 0;
+      padding: 20px 20px max(24px, env(safe-area-inset-bottom));
+      transform: translateY(105%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .drawer.open {
+      transform: translateY(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      font-size: 16.5px;
+      font-weight: 750;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .slider-label span:last-child {
+      color: var(--accent-2);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-2);
+      height: 28px;
+      cursor: pointer;
+    }
+
+    .seg-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .seg-options-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .seg-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+      border-radius: 11px;
+      padding: 10px 8px;
+      font-size: 13.5px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background 0.18s, border-color 0.18s, color 0.18s;
+    }
+
+    .seg-btn.active {
+      background: color-mix(in srgb, var(--accent-2) 16%, var(--card-bg));
+      border-color: var(--accent-2);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <div class="app">
+    <!-- ============ INICIO ============ -->
+    <section class="home-view" id="homeView">
+      <header class="home-header">
+        <div class="home-title">Lógica</div>
+        <div class="home-header-actions">
+          <button type="button" class="btn-icon" id="openSettings" aria-label="Ajustes">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="deck-list" id="levelList"></div>
+    </section>
+
+    <!-- ============ GUÍA DE REPASO ============ -->
+    <section class="guide-view view-hidden" id="guideView">
+      <div class="guide-inner" id="guideInner"></div>
+    </section>
+
+    <!-- ============ PRÁCTICA ============ -->
+    <section class="study-view view-hidden" id="studyView">
+      <button type="button" class="study-gear-btn" id="studySettingsBtn" aria-label="Ajustes">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+
+      <div class="study-shell" id="studyCardArea">
+        <div class="study-unit" id="studyUnit">
+          <div class="lg-cab" id="lgCab"></div>
+          <div class="lg-grid" id="lgGrid"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Backdrop y Drawer Ajustes -->
+  <div class="drawer-backdrop" id="backdrop"></div>
+  <section class="drawer" id="settingsDrawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="drawer-title">Ajustes</div>
+      <button type="button" class="btn-icon" id="closeSettings">Listo</button>
+    </div>
+
+    <div class="seg-group">
+      <div class="slider-label"><span>Tema</span></div>
+      <div class="seg-options-2">
+        <button type="button" class="seg-btn active" id="themeDarkBtn">Oscuro</button>
+        <button type="button" class="seg-btn" id="themeLightBtn">Claro</button>
+      </div>
+    </div>
+
+    <div class="seg-group">
+      <div class="slider-label"><span>Revelado</span></div>
+      <div class="seg-options-2">
+        <button type="button" class="seg-btn active" id="revealStepBtn">Paso completo</button>
+        <button type="button" class="seg-btn" id="revealPartBtn">Por partes</button>
+      </div>
+    </div>
+
+    <div class="seg-group">
+      <div class="slider-label"><span>Posición del ejercicio</span></div>
+      <div class="seg-options-2">
+        <button type="button" class="seg-btn active" id="posCenterBtn">Centro</button>
+        <button type="button" class="seg-btn" id="posTopBtn">Arriba</button>
+      </div>
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>Tamaño de letra</span>
+        <span id="lgSizeVal">22 px</span>
+      </div>
+      <input type="range" id="lgSizeSlider" min="16" max="30" step="1" value="22" />
+    </div>
+  </section>
+
+  <script src="./ejercicios.js"></script>
+  <script>
+    const STORE_SETTINGS_KEY = 'logica_settings_v1';
+    const STORE_PROGRESS_KEY = 'logica_progress_v1';
+
+    const DEFAULT_SETTINGS = {
+      theme: 'dark',
+      revealMode: 'step', // 'step' | 'part'
+      position: 'center', // 'center' | 'top'
+      lgSize: 22
+    };
+
+    const LEVELS = [
+      { id: 1, title: 'Evaluación', desc: 'Valores de verdad', example: 'p → q' },
+      { id: 2, title: 'Equivalencias', desc: 'Simplificar con leyes', example: '¬(p ∧ q)' },
+      { id: 3, title: 'Deducción I', desc: 'Reglas de inferencia', example: 'MP, MT' },
+      { id: 4, title: 'Deducción II', desc: 'Inferencia y equivalencias', example: 'DM, Cond' }
+    ];
+
+    const GUIA = [
+      {
+        titulo: 'Proposiciones y conectivos',
+        texto: 'Una proposición es un enunciado que es verdadero (V) o falso (F). Se combinan con conectivos lógicos.',
+        rows: [
+          ['¬p', 'Negación: no p'],
+          ['p ∧ q', 'Conjunción: p y q'],
+          ['p ∨ q', 'Disyunción: p o q'],
+          ['p → q', 'Condicional: si p, entonces q'],
+          ['p ↔ q', 'Bicondicional: p si y solo si q'],
+          ['∴', 'Conclusión: por lo tanto']
+        ]
+      },
+      {
+        titulo: 'Tablas de los conectivos',
+        texto: 'El valor de una fórmula compuesta depende del valor de sus partes.',
+        tables: [
+          {
+            head: ['p', '¬p'],
+            rows: [
+              ['V', 'F'],
+              ['F', 'V']
+            ]
+          },
+          {
+            head: ['p', 'q', 'p ∧ q', 'p ∨ q', 'p → q', 'p ↔ q'],
+            rows: [
+              ['V', 'V', 'V', 'V', 'V', 'V'],
+              ['V', 'F', 'F', 'V', 'F', 'F'],
+              ['F', 'V', 'F', 'V', 'V', 'F'],
+              ['F', 'F', 'F', 'F', 'V', 'V']
+            ]
+          }
+        ]
+      },
+      {
+        titulo: 'Jerarquía y paréntesis',
+        texto: 'Cuando una fórmula no tiene paréntesis, la negación (¬) se aplica antes que ∧, ∨, → y ↔. En esta app toda subfórmula binaria dentro de otra lleva paréntesis para evitar ambigüedad.',
+        ejemplos: [
+          '¬p ∧ q  se lee  (¬p) ∧ q',
+          '¬(p ∧ q)  niega toda la conjunción',
+          '(p ∧ q) → r  antecedente: p ∧ q'
+        ]
+      },
+      {
+        titulo: 'El condicional',
+        texto: 'p → q solo es falso cuando el antecedente (p) es V y el consecuente (q) es F. En los otros tres casos es V.',
+        rows: [
+          ['Original', 'p → q'],
+          ['Recíproca', 'q → p  (no equivale)'],
+          ['Contraria', '¬p → ¬q  (no equivale)'],
+          ['Contrarrec.', '¬q → ¬p  (sí equivale)']
+        ]
+      },
+      {
+        titulo: 'Tautología, contradicción y contingencia',
+        texto: 'Clasificá una fórmula según todos los resultados posibles de su tabla de verdad.',
+        bullets: [
+          'Tautología: siempre V (ej.: p ∨ ¬p).',
+          'Contradicción: siempre F (ej.: p ∧ ¬p).',
+          'Contingencia: da V en unos casos y F en otros (ej.: p → q).'
+        ]
+      },
+      {
+        titulo: 'Leyes de equivalencia',
+        texto: 'Se pueden aplicar en ambos sentidos y sobre cualquier subfórmula. La app usa estas abreviaturas exactas:',
+        rows: [
+          ['DN', '¬¬A ≡ A'],
+          ['DM', '¬(A ∧ B) ≡ ¬A ∨ ¬B\n¬(A ∨ B) ≡ ¬A ∧ ¬B'],
+          ['Conm', 'A ∧ B ≡ B ∧ A\nA ∨ B ≡ B ∨ A'],
+          ['Asoc', '(A ∧ B) ∧ C ≡ A ∧ (B ∧ C)\n(A ∨ B) ∨ C ≡ A ∨ (B ∨ C)'],
+          ['Dist', 'A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C)\nA ∨ (B ∧ C) ≡ (A ∨ B) ∧ (A ∨ C)'],
+          ['Cond', 'A → B ≡ ¬A ∨ B'],
+          ['Contrap', 'A → B ≡ ¬B → ¬A'],
+          ['Bicond', 'A ↔ B ≡ (A → B) ∧ (B → A)'],
+          ['Exp', '(A ∧ B) → C ≡ A → (B → C)'],
+          ['Idem', 'A ∧ A ≡ A\nA ∨ A ≡ A'],
+          ['Abs', 'A ∨ (A ∧ B) ≡ A\nA ∧ (A ∨ B) ≡ A'],
+          ['Compl', 'A ∨ ¬A ≡ V\nA ∧ ¬A ≡ F'],
+          ['Id', 'A ∧ V ≡ A\nA ∨ F ≡ A'],
+          ['Dom', 'A ∨ V ≡ V\nA ∧ F ≡ F']
+        ]
+      },
+      {
+        titulo: 'Reglas de inferencia',
+        texto: 'En deducción natural se aplican siempre sobre líneas completas, nunca sobre una parte suelta de la fórmula.',
+        rows: [
+          ['MP', 'A → B, A ⊢ B'],
+          ['MT', 'A → B, ¬B ⊢ ¬A'],
+          ['SH', 'A → B, B → C ⊢ A → C'],
+          ['SD', 'A ∨ B, ¬A ⊢ B  (o con ¬B ⊢ A)'],
+          ['DC', 'A → B, C → D, A ∨ C ⊢ B ∨ D'],
+          ['Simp', 'A ∧ B ⊢ A  (o B)'],
+          ['Conj', 'A, B ⊢ A ∧ B'],
+          ['Ad', 'A ⊢ A ∨ B']
+        ]
+      },
+      {
+        titulo: 'Cómo armar una derivación',
+        texto: 'Cada línea nueva tiene que justificarse con líneas anteriores.',
+        bullets: [
+          'Las premisas iniciales llevan P y se ven de entrada.',
+          'Al derivar una línea, citá los números de las líneas usadas (ej.: MP 1,2 o DM 3).',
+          'Mirá la conclusión (∴) arriba: elegí reglas que te acerquen a sus piezas.',
+          'En Deducción II combinás reglas de inferencia con leyes de equivalencia sobre líneas completas.'
+        ]
+      },
+      {
+        titulo: 'Falacias comunes',
+        texto: 'Se parecen al MP y al MT, pero NO son válidas.',
+        bullets: [
+          'Afirmar el consecuente: de p → q y q no se sigue p.',
+          'Negar el antecedente: de p → q y ¬p no se sigue ¬q.'
+        ]
+      }
+    ];
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORE_SETTINGS_KEY);
+        if (!raw) return { ...DEFAULT_SETTINGS };
+        return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+      } catch {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORE_SETTINGS_KEY, JSON.stringify(settings));
+      } catch {}
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORE_PROGRESS_KEY);
+        if (!raw) return { activeLevelId: null, cursors: {} };
+        const parsed = JSON.parse(raw);
+        return {
+          activeLevelId: parsed.activeLevelId ?? null,
+          cursors: parsed.cursors && typeof parsed.cursors === 'object' ? parsed.cursors : {}
+        };
+      } catch {
+        return { activeLevelId: null, cursors: {} };
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORE_PROGRESS_KEY, JSON.stringify(progress));
+      } catch {}
+    }
+
+    let settings = loadSettings();
+    let progress = loadProgress();
+    let currentView = 'home'; // 'home' | 'study' | 'guide'
+    let isTransitioning = false;
+    let suppressNextClick = false;
+
+    let activeLevelId = progress.activeLevelId;
+    let currentExercise = null;
+    let revealSteps = [];
+    let revealIndex = 0;
+
+    const homeView = document.getElementById('homeView');
+    const guideView = document.getElementById('guideView');
+    const guideInner = document.getElementById('guideInner');
+    const studyView = document.getElementById('studyView');
+    const levelList = document.getElementById('levelList');
+    const studyCardArea = document.getElementById('studyCardArea');
+    const studyUnit = document.getElementById('studyUnit');
+    const lgCab = document.getElementById('lgCab');
+    const lgGrid = document.getElementById('lgGrid');
+
+    const themeColorMeta = document.getElementById('themeColorMeta');
+    const openSettingsBtn = document.getElementById('openSettings');
+    const studySettingsBtn = document.getElementById('studySettingsBtn');
+    const closeSettingsBtn = document.getElementById('closeSettings');
+    const backdrop = document.getElementById('backdrop');
+    const settingsDrawer = document.getElementById('settingsDrawer');
+    const themeDarkBtn = document.getElementById('themeDarkBtn');
+    const themeLightBtn = document.getElementById('themeLightBtn');
+    const revealStepBtn = document.getElementById('revealStepBtn');
+    const revealPartBtn = document.getElementById('revealPartBtn');
+    const posCenterBtn = document.getElementById('posCenterBtn');
+    const posTopBtn = document.getElementById('posTopBtn');
+    const lgSizeSlider = document.getElementById('lgSizeSlider');
+    const lgSizeVal = document.getElementById('lgSizeVal');
+
+    function updateStudyOverflow() {
+      const overflowing = studyCardArea.scrollHeight > studyCardArea.clientHeight + 2;
+      studyCardArea.classList.toggle('is-overflowing', overflowing);
+    }
+
+    function applySettings() {
+      const isLight = settings.theme === 'light';
+      document.body.classList.toggle('light', isLight);
+      themeColorMeta.setAttribute('content', isLight ? '#f6f7fb' : '#090b10');
+      themeDarkBtn.classList.toggle('active', !isLight);
+      themeLightBtn.classList.toggle('active', isLight);
+
+      const isPart = settings.revealMode === 'part';
+      revealStepBtn.classList.toggle('active', !isPart);
+      revealPartBtn.classList.toggle('active', isPart);
+
+      const isTop = settings.position === 'top';
+      posCenterBtn.classList.toggle('active', !isTop);
+      posTopBtn.classList.toggle('active', isTop);
+      studyView.classList.toggle('pos-top', isTop);
+
+      const sz = Math.max(16, Math.min(30, Number(settings.lgSize) || 22));
+      settings.lgSize = sz;
+      document.documentElement.style.setProperty('--lg-size', sz + 'px');
+      lgSizeSlider.value = String(sz);
+      lgSizeVal.textContent = sz + ' px';
+
+      if (currentView === 'study') {
+        requestAnimationFrame(updateStudyOverflow);
+      }
+    }
+
+    function openSettingsDrawer() {
+      backdrop.classList.add('open');
+      settingsDrawer.classList.add('open');
+      settingsDrawer.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeSettingsDrawer() {
+      backdrop.classList.remove('open');
+      settingsDrawer.classList.remove('open');
+      settingsDrawer.setAttribute('aria-hidden', 'true');
+    }
+
+    openSettingsBtn.addEventListener('click', openSettingsDrawer);
+    studySettingsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openSettingsDrawer();
+    });
+    closeSettingsBtn.addEventListener('click', closeSettingsDrawer);
+    backdrop.addEventListener('click', closeSettingsDrawer);
+
+    themeDarkBtn.addEventListener('click', () => {
+      settings.theme = 'dark';
+      saveSettings();
+      applySettings();
+    });
+    themeLightBtn.addEventListener('click', () => {
+      settings.theme = 'light';
+      saveSettings();
+      applySettings();
+    });
+
+    posCenterBtn.addEventListener('click', () => {
+      settings.position = 'center';
+      saveSettings();
+      applySettings();
+    });
+    posTopBtn.addEventListener('click', () => {
+      settings.position = 'top';
+      saveSettings();
+      applySettings();
+    });
+
+    function setRevealMode(mode) {
+      if (settings.revealMode === mode) return;
+      let completedLines = currentExercise ? currentExercise.dadas : 1;
+      if (currentExercise && revealSteps.length > 0) {
+        for (let i = 0; i < revealIndex; i++) {
+          const step = revealSteps[i];
+          if (step.lineEnd) completedLines = Math.max(completedLines, step.lineIdx + 1);
+        }
+      }
+      settings.revealMode = mode;
+      saveSettings();
+      applySettings();
+      if (currentView === 'study' && currentExercise) {
+        renderExercise(currentExercise, completedLines);
+      }
+    }
+
+    revealStepBtn.addEventListener('click', () => setRevealMode('step'));
+    revealPartBtn.addEventListener('click', () => setRevealMode('part'));
+
+    lgSizeSlider.addEventListener('input', () => {
+      settings.lgSize = Number(lgSizeSlider.value);
+      saveSettings();
+      applySettings();
+    });
+
+    // =========================================================================
+    //  INICIO, GUÍA Y PROGRESO SECUENCIAL PERSISTIDO
+    // =========================================================================
+    function renderGuide() {
+      guideInner.innerHTML = '';
+      const title = document.createElement('h1');
+      title.className = 'guide-title';
+      title.textContent = 'Guía de repaso';
+      guideInner.appendChild(title);
+
+      GUIA.forEach(sec => {
+        const card = document.createElement('div');
+        card.className = 'guide-card';
+
+        const h = document.createElement('h2');
+        h.className = 'guide-card-title';
+        h.textContent = sec.titulo;
+        card.appendChild(h);
+
+        if (sec.texto) {
+          const p = document.createElement('p');
+          p.className = 'guide-card-text';
+          p.textContent = sec.texto;
+          card.appendChild(p);
+        }
+
+        if (sec.tables && sec.tables.length) {
+          const wrap = document.createElement('div');
+          wrap.className = 'guide-tables-grid';
+          sec.tables.forEach(t => {
+            const tw = document.createElement('div');
+            tw.className = 'guide-table-wrap';
+            const table = document.createElement('table');
+            table.className = 'guide-table';
+            const thead = document.createElement('thead');
+            const trh = document.createElement('tr');
+            t.head.forEach(cell => {
+              const th = document.createElement('th');
+              th.textContent = cell;
+              trh.appendChild(th);
+            });
+            thead.appendChild(trh);
+            table.appendChild(thead);
+            const tbody = document.createElement('tbody');
+            t.rows.forEach(row => {
+              const tr = document.createElement('tr');
+              row.forEach(cell => {
+                const td = document.createElement('td');
+                td.textContent = cell;
+                tr.appendChild(td);
+              });
+              tbody.appendChild(tr);
+            });
+            table.appendChild(tbody);
+            tw.appendChild(table);
+            wrap.appendChild(tw);
+          });
+          card.appendChild(wrap);
+        }
+
+        if (sec.rows && sec.rows.length) {
+          const wrap = document.createElement('div');
+          wrap.className = 'guide-rows';
+          sec.rows.forEach(([k, v]) => {
+            const r = document.createElement('div');
+            r.className = 'guide-row';
+            const ke = document.createElement('div');
+            ke.className = 'guide-row-key';
+            ke.textContent = k;
+            const ve = document.createElement('div');
+            ve.className = 'guide-row-val';
+            ve.textContent = v;
+            r.appendChild(ke);
+            r.appendChild(ve);
+            wrap.appendChild(r);
+          });
+          card.appendChild(wrap);
+        }
+
+        if (sec.ejemplos && sec.ejemplos.length) {
+          const wrap = document.createElement('div');
+          wrap.className = 'guide-examples';
+          sec.ejemplos.forEach(exText => {
+            const d = document.createElement('div');
+            d.className = 'guide-example';
+            d.textContent = exText;
+            wrap.appendChild(d);
+          });
+          card.appendChild(wrap);
+        }
+
+        if (sec.bullets && sec.bullets.length) {
+          const ul = document.createElement('ul');
+          ul.className = 'guide-bullets';
+          sec.bullets.forEach(bText => {
+            const li = document.createElement('li');
+            li.textContent = bText;
+            ul.appendChild(li);
+          });
+          card.appendChild(ul);
+        }
+
+        guideInner.appendChild(card);
+      });
+    }
+
+    function getPoolForLevel(levelId) {
+      const all = window.EJERCICIOS || [];
+      return all.filter(ex => ex.nivel === levelId);
+    }
+
+    function getCursor(levelId, poolLen) {
+      if (poolLen <= 0) return 0;
+      const raw = Number(progress.cursors[levelId]);
+      if (!Number.isFinite(raw) || raw < 0) return 0;
+      return raw % poolLen;
+    }
+
+    function setCursor(levelId, val, poolLen) {
+      if (poolLen <= 0) return;
+      progress.cursors[levelId] = ((val % poolLen) + poolLen) % poolLen;
+      progress.activeLevelId = levelId;
+      saveProgress();
+    }
+
+    function renderHomeList() {
+      levelList.innerHTML = '';
+
+      const guideItem = document.createElement('div');
+      guideItem.className = 'deck-item is-guide';
+      guideItem.setAttribute('role', 'button');
+      guideItem.setAttribute('tabindex', '0');
+
+      const gInfo = document.createElement('div');
+      gInfo.className = 'deck-info';
+
+      const gName = document.createElement('div');
+      gName.className = 'deck-name';
+      gName.textContent = 'Guía de repaso';
+
+      const gMeta = document.createElement('div');
+      gMeta.className = 'deck-meta';
+      gMeta.textContent = 'Conectivos, leyes y reglas';
+
+      gInfo.appendChild(gName);
+      gInfo.appendChild(gMeta);
+      guideItem.appendChild(gInfo);
+      guideItem.addEventListener('click', () => showGuideView(true));
+      levelList.appendChild(guideItem);
+
+      LEVELS.forEach(lvl => {
+        const item = document.createElement('div');
+        item.className = 'deck-item' + (lvl.id === activeLevelId ? ' active' : '');
+        item.setAttribute('role', 'button');
+        item.setAttribute('tabindex', '0');
+
+        const info = document.createElement('div');
+        info.className = 'deck-info';
+
+        const name = document.createElement('div');
+        name.className = 'deck-name';
+        name.textContent = lvl.title;
+
+        const meta = document.createElement('div');
+        meta.className = 'deck-meta';
+        meta.textContent = lvl.desc;
+
+        info.appendChild(name);
+        info.appendChild(meta);
+        item.appendChild(info);
+
+        if (lvl.example) {
+          const exEl = document.createElement('div');
+          exEl.className = 'deck-example';
+          exEl.textContent = lvl.example;
+          item.appendChild(exEl);
+        }
+
+        item.addEventListener('click', () => openLevel(lvl.id, true));
+        levelList.appendChild(item);
+      });
+    }
+
+    function openLevel(levelId, fromSwipe = false) {
+      const pool = getPoolForLevel(levelId);
+      if (pool.length === 0) return;
+      activeLevelId = levelId;
+      progress.activeLevelId = levelId;
+      const cur = getCursor(levelId, pool.length);
+      progress.cursors[levelId] = cur;
+      saveProgress();
+      renderExercise(pool[cur], pool[cur].dadas);
+      showStudyView(fromSwipe);
+    }
+
+    // =========================================================================
+    //  RENDER DE EJERCICIO Y REVELADO SIN SALTOS
+    // =========================================================================
+    function splitPieces(f) {
+      const s = (f || '').trim();
+      if (!s) return [''];
+      return s.split(' ');
+    }
+
+    function renderExercise(ex, visibleLines = null) {
+      currentExercise = ex;
+      const initialVisible = typeof visibleLines === 'number' ? Math.max(ex.dadas, visibleLines) : ex.dadas;
+
+      lgCab.textContent = ex.tipo === 'eval'
+        ? (ex.cab || '').split(' · ').join('\n')
+        : (ex.cab || '');
+      lgCab.className = 'lg-cab' + (ex.tipo === 'deduc' ? ' is-deduc' : '');
+
+      lgGrid.innerHTML = '';
+      lgGrid.className = 'lg-grid mode-' + ex.tipo;
+
+      revealSteps = [];
+      revealIndex = 0;
+
+      const totalLines = ex.lineas.length;
+
+      ex.lineas.forEach((ln, lineIdx) => {
+        const isGiven = lineIdx < ex.dadas;
+        const isPremEnd = ex.tipo === 'deduc' && lineIdx === ex.dadas - 1;
+        const isResult = lineIdx === totalLines - 1;
+        const startHidden = !isGiven && lineIdx >= initialVisible;
+
+        const rowNodes = [];
+
+        let numEl = null;
+        if (ex.tipo === 'deduc') {
+          numEl = document.createElement('div');
+          numEl.className = 'lg-num' + (isPremEnd ? ' lg-row-prem-end' : '');
+          numEl.textContent = ln.n || '';
+          if (startHidden) numEl.classList.add('lg-hidden');
+          lgGrid.appendChild(numEl);
+          rowNodes.push(numEl);
+        }
+
+        const formEl = document.createElement('div');
+        formEl.className = 'lg-form'
+          + (isGiven ? ' lg-row-given' : '')
+          + (isResult ? ' lg-row-result' : '')
+          + (isPremEnd ? ' lg-row-prem-end' : '');
+        const pieces = splitPieces(ln.f || '');
+        const pieceSpans = pieces.map((piece, pi) => {
+          if (pi > 0) formEl.appendChild(document.createTextNode(' '));
+          const sp = document.createElement('span');
+          sp.className = 'lg-piece';
+          sp.textContent = piece;
+          if (startHidden) sp.classList.add('lg-hidden');
+          formEl.appendChild(sp);
+          rowNodes.push(sp);
+          return sp;
+        });
+        lgGrid.appendChild(formEl);
+
+        let justEl = null;
+        if (ex.tipo !== 'eval') {
+          justEl = document.createElement('div');
+          justEl.className = 'lg-just' + (isPremEnd ? ' lg-row-prem-end' : '');
+          justEl.textContent = ln.j || '';
+          if (startHidden) justEl.classList.add('lg-hidden');
+          lgGrid.appendChild(justEl);
+          rowNodes.push(justEl);
+        }
+
+        if (startHidden) {
+          if (settings.revealMode === 'part') {
+            const hasJust = Boolean(justEl && ln.j);
+            pieceSpans.forEach((sp, pi) => {
+              const nodes = [];
+              if (pi === 0 && numEl) nodes.push(numEl);
+              nodes.push(sp);
+              const isLast = !hasJust && pi === pieceSpans.length - 1;
+              revealSteps.push({ nodes, target: formEl, lineIdx, lineEnd: isLast });
+            });
+            if (hasJust) {
+              revealSteps.push({ nodes: [justEl], target: justEl, lineIdx, lineEnd: true });
+            }
+          } else {
+            revealSteps.push({ nodes: rowNodes, target: formEl, lineIdx, lineEnd: true });
+          }
+        }
+      });
+
+      studyCardArea.scrollTop = 0;
+      requestAnimationFrame(updateStudyOverflow);
+    }
+
+    function revealNext() {
+      if (revealIndex >= revealSteps.length) return false;
+      const step = revealSteps[revealIndex];
+      step.nodes.forEach(el => el.classList.remove('lg-hidden'));
+      revealIndex++;
+      if (step.target && typeof step.target.scrollIntoView === 'function') {
+        step.target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      return true;
+    }
+
+    function goToNextExercise() {
+      if (activeLevelId === null) return false;
+      const pool = getPoolForLevel(activeLevelId);
+      if (pool.length === 0) return false;
+      const nextIdx = getCursor(activeLevelId, pool.length) + 1;
+      setCursor(activeLevelId, nextIdx, pool.length);
+      renderExercise(pool[progress.cursors[activeLevelId]], pool[progress.cursors[activeLevelId]].dadas);
+      return true;
+    }
+
+    function goToPrevExercise() {
+      if (activeLevelId === null) return false;
+      const pool = getPoolForLevel(activeLevelId);
+      if (pool.length === 0) return false;
+      const cur = getCursor(activeLevelId, pool.length);
+      if (cur <= 0) return false;
+      setCursor(activeLevelId, cur - 1, pool.length);
+      renderExercise(pool[progress.cursors[activeLevelId]], pool[progress.cursors[activeLevelId]].dadas);
+      return true;
+    }
+
+    studyCardArea.addEventListener('click', () => {
+      if (suppressNextClick || settingsDrawer.classList.contains('open')) return;
+      revealNext();
+    });
+
+    // =========================================================================
+    //  TRANSICIONES Y GESTOS TÁCTILES
+    // =========================================================================
+    function showHomeView(fromSwipe = false) {
+      currentView = 'home';
+      studyView.classList.add('view-hidden');
+      guideView.classList.add('view-hidden');
+      homeView.classList.remove('view-hidden');
+      if (fromSwipe) {
+        homeView.classList.add('slide-in-prep-left');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            homeView.classList.remove('slide-in-prep-left');
+          });
+        });
+      }
+      renderHomeList();
+      applySettings();
+    }
+
+    function showStudyView(fromSwipe = false) {
+      currentView = 'study';
+      homeView.classList.add('view-hidden');
+      guideView.classList.add('view-hidden');
+      studyView.classList.remove('view-hidden');
+      if (fromSwipe) {
+        studyView.classList.add('slide-in-prep-right');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            studyView.classList.remove('slide-in-prep-right');
+          });
+        });
+      }
+      applySettings();
+    }
+
+    function showGuideView(fromSwipe = false) {
+      currentView = 'guide';
+      homeView.classList.add('view-hidden');
+      studyView.classList.add('view-hidden');
+      guideView.classList.remove('view-hidden');
+      guideView.scrollTop = 0;
+      if (fromSwipe) {
+        guideView.classList.add('slide-in-prep-right');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            guideView.classList.remove('slide-in-prep-right');
+          });
+        });
+      }
+      applySettings();
+    }
+
+    // Gestos en práctica:
+    //  - Swipe → : arrastre 1:1 para volver al inicio
+    //  - Swipe ↓ : ejercicio anterior (si está arriba del scroll)
+    //  - Swipe ↑ : ejercicio siguiente (si está abajo del scroll)
+    let sTouchX = 0;
+    let sTouchY = 0;
+    let sLastX = 0;
+    let sLastY = 0;
+    let sLastTime = 0;
+    let sVx = 0;
+    let sVy = 0;
+    let sDragMode = null;
+
+    studyView.addEventListener('touchstart', (e) => {
+      if (isTransitioning || settingsDrawer.classList.contains('open') || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      sTouchX = sLastX = t.clientX;
+      sTouchY = sLastY = t.clientY;
+      sLastTime = Date.now();
+      sVx = 0;
+      sVy = 0;
+      sDragMode = null;
+    }, { passive: true });
+
+    studyView.addEventListener('touchmove', (e) => {
+      if (isTransitioning || settingsDrawer.classList.contains('open') || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const dx = t.clientX - sTouchX;
+      const dy = t.clientY - sTouchY;
+      const now = Date.now();
+      const dt = Math.max(8, now - sLastTime);
+      sVx = 0.65 * ((t.clientX - sLastX) / dt) + 0.35 * sVx;
+      sVy = 0.65 * ((t.clientY - sLastY) / dt) + 0.35 * sVy;
+      sLastX = t.clientX;
+      sLastY = t.clientY;
+      sLastTime = now;
+
+      if (sDragMode === null) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+          sDragMode = 'home';
+          studyView.style.transition = 'none';
+        } else if (Math.abs(dy) > Math.abs(dx) * 1.2) {
+          const atTop = studyCardArea.scrollTop <= 2;
+          const atBottom = studyCardArea.scrollTop + studyCardArea.clientHeight >= studyCardArea.scrollHeight - 2;
+          if ((dy > 0 && atTop) || (dy < 0 && atBottom)) {
+            sDragMode = 'vertical';
+            studyUnit.style.transition = 'none';
+          } else {
+            sDragMode = 'scroll';
+          }
+        } else {
+          sDragMode = 'ignore';
+        }
+      }
+
+      if (sDragMode === 'home') {
+        e.preventDefault();
+        studyView.style.transform = `translateX(${Math.max(0, dx)}px)`;
+      } else if (sDragMode === 'vertical') {
+        e.preventDefault();
+        const clamped = Math.max(-90, Math.min(90, dy * 0.38));
+        studyUnit.style.transform = `translateY(${clamped}px)`;
+      }
+    }, { passive: false });
+
+    function animateVerticalSwap(direction, actionFn) {
+      const changed = actionFn();
+      if (!changed) {
+        studyUnit.style.transition = '';
+        studyUnit.style.transform = '';
+        return;
+      }
+      const enterFrom = direction === 'next' ? 28 : -28;
+      studyUnit.style.transition = 'none';
+      studyUnit.style.opacity = '0.35';
+      studyUnit.style.transform = `translateY(${enterFrom}px)`;
+      void studyUnit.offsetWidth;
+      studyUnit.style.transition = '';
+      studyUnit.style.opacity = '';
+      studyUnit.style.transform = '';
+    }
+
+    function finishStudySwipe(e) {
+      if (sDragMode === 'scroll') {
+        suppressNextClick = true;
+        setTimeout(() => { suppressNextClick = false; }, 120);
+        sDragMode = null;
+        return;
+      }
+
+      if (sDragMode === 'vertical') {
+        suppressNextClick = true;
+        setTimeout(() => { suppressNextClick = false; }, 120);
+        const t = e.changedTouches[0];
+        const dy = t.clientY - sTouchY;
+        sDragMode = null;
+
+        if (dy > 48 || sVy > 0.35) {
+          animateVerticalSwap('prev', goToPrevExercise);
+        } else if (dy < -48 || sVy < -0.35) {
+          animateVerticalSwap('next', goToNextExercise);
+        } else {
+          studyUnit.style.transition = '';
+          studyUnit.style.transform = '';
+        }
+        return;
+      }
+
+      if (sDragMode !== 'home') {
+        sDragMode = null;
+        return;
+      }
+      suppressNextClick = true;
+      setTimeout(() => { suppressNextClick = false; }, 100);
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sTouchX;
+      const snapMs = 190;
+      isTransitioning = true;
+      studyView.style.transition = `transform ${snapMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+
+      const commit = dx > 75 || sVx > 0.4;
+      if (commit) {
+        studyView.style.transform = 'translateX(108%)';
+        setTimeout(() => {
+          studyView.style.transition = 'none';
+          studyView.style.transform = '';
+          void studyView.offsetWidth;
+          studyView.style.transition = '';
+          showHomeView(true);
+          sDragMode = null;
+          isTransitioning = false;
+        }, snapMs);
+      } else {
+        studyView.style.transform = 'translateX(0)';
+        setTimeout(() => {
+          studyView.style.transition = '';
+          studyView.style.transform = '';
+          sDragMode = null;
+          isTransitioning = false;
+        }, snapMs);
+      }
+    }
+
+    studyView.addEventListener('touchend', finishStudySwipe, { passive: true });
+    studyView.addEventListener('touchcancel', finishStudySwipe, { passive: true });
+
+    // Swipe → en guía (sin interferir con el scroll vertical)
+    let gTouchX = 0;
+    let gTouchY = 0;
+    let gLastX = 0;
+    let gLastTime = 0;
+    let gVx = 0;
+    let gDragMode = null;
+
+    guideView.addEventListener('touchstart', (e) => {
+      if (isTransitioning || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      gTouchX = gLastX = t.clientX;
+      gTouchY = t.clientY;
+      gLastTime = Date.now();
+      gVx = 0;
+      gDragMode = null;
+    }, { passive: true });
+
+    guideView.addEventListener('touchmove', (e) => {
+      if (isTransitioning || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const dx = t.clientX - gTouchX;
+      const dy = t.clientY - gTouchY;
+      const now = Date.now();
+      const dt = Math.max(8, now - gLastTime);
+      gVx = 0.65 * ((t.clientX - gLastX) / dt) + 0.35 * gVx;
+      gLastX = t.clientX;
+      gLastTime = now;
+
+      if (gDragMode === null) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+          gDragMode = 'home';
+          guideView.style.transition = 'none';
+        } else {
+          gDragMode = 'scroll';
+        }
+      }
+
+      if (gDragMode === 'home') {
+        e.preventDefault();
+        guideView.style.transform = `translateX(${Math.max(0, dx)}px)`;
+      }
+    }, { passive: false });
+
+    function finishGuideSwipe(e) {
+      if (gDragMode !== 'home') {
+        gDragMode = null;
+        return;
+      }
+      const t = e.changedTouches[0];
+      const dx = t.clientX - gTouchX;
+      const snapMs = 190;
+      isTransitioning = true;
+      guideView.style.transition = `transform ${snapMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+
+      const commit = dx > 75 || gVx > 0.4;
+      if (commit) {
+        guideView.style.transform = 'translateX(108%)';
+        setTimeout(() => {
+          guideView.style.transition = 'none';
+          guideView.style.transform = '';
+          void guideView.offsetWidth;
+          guideView.style.transition = '';
+          showHomeView(true);
+          gDragMode = null;
+          isTransitioning = false;
+        }, snapMs);
+      } else {
+        guideView.style.transform = 'translateX(0)';
+        setTimeout(() => {
+          guideView.style.transition = '';
+          guideView.style.transform = '';
+          gDragMode = null;
+          isTransitioning = false;
+        }, snapMs);
+      }
+    }
+
+    guideView.addEventListener('touchend', finishGuideSwipe, { passive: true });
+    guideView.addEventListener('touchcancel', finishGuideSwipe, { passive: true });
+
+    // Atajos de teclado en PC
+    document.addEventListener('keydown', (e) => {
+      if (settingsDrawer.classList.contains('open')) {
+        if (e.key === 'Escape') closeSettingsDrawer();
+        return;
+      }
+      if (currentView === 'guide') {
+        if (e.key === 'Escape') showHomeView(true);
+        return;
+      }
+      if (currentView !== 'study') return;
+      if (e.key === 'Escape') {
+        showHomeView(true);
+        return;
+      }
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        revealNext();
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        animateVerticalSwap('next', goToNextExercise);
+        return;
+      }
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        animateVerticalSwap('prev', goToPrevExercise);
+        return;
+      }
+    });
+
+    // Swipe ← en inicio para volver al último modo activo
+    let hTouchX = 0;
+    let hTouchY = 0;
+    homeView.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      hTouchX = e.changedTouches[0].clientX;
+      hTouchY = e.changedTouches[0].clientY;
+    }, { passive: true });
+    homeView.addEventListener('touchend', (e) => {
+      if (isTransitioning || settingsDrawer.classList.contains('open') || activeLevelId === null) return;
+      const dx = e.changedTouches[0].clientX - hTouchX;
+      const dy = e.changedTouches[0].clientY - hTouchY;
+      if (dx < -55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        isTransitioning = true;
+        homeView.classList.add('slide-out-left');
+        setTimeout(() => {
+          homeView.classList.remove('slide-out-left');
+          openLevel(activeLevelId, true);
+          isTransitioning = false;
+        }, 160);
+      }
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+      if (currentView === 'study') requestAnimationFrame(updateStudyOverflow);
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    applySettings();
+    renderHomeList();
+    renderGuide();
+  </script>
+</body>
+</html>
