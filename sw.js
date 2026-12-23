@@ -1,4 +1,4 @@
-const CACHE_NAME = 'logica-estudio-v6';
+const CACHE_NAME = 'logica-estudio-v7';
 const ASSETS = [
   './',
   './index.html',

@@ -431,6 +431,7 @@
     }
 
     .study-view.slide-in-prep-right { transform: translateX(105%); opacity: 0; transition: none !important; }
+    .study-view.slide-in-prep-left { transform: translateX(-105%); opacity: 0; transition: none !important; }
 
     .study-gear-btn {
       position: fixed;
@@ -1113,6 +1114,7 @@
     let settings = loadSettings();
     let progress = loadProgress();
     let currentView = 'home'; // 'home' | 'study' | 'guide'
+    let guideReturnView = 'home'; // 'home' | 'study'
     let isTransitioning = false;
     let suppressNextClick = false;
 
@@ -1402,7 +1404,7 @@
       gInfo.appendChild(gName);
       gInfo.appendChild(gMeta);
       guideItem.appendChild(gInfo);
-      guideItem.addEventListener('click', () => showGuideView(true));
+      guideItem.addEventListener('click', () => showGuideView(true, 'home'));
       levelList.appendChild(guideItem);
 
       LEVELS.forEach(lvl => {
@@ -1446,8 +1448,10 @@
       const cur = getCursor(levelId, pool.length);
       progress.cursors[levelId] = cur;
       saveProgress();
-      renderExercise(pool[cur], pool[cur].tipo === 'tabla' ? 0 : pool[cur].dadas);
-      showStudyView(fromSwipe);
+      if (currentExercise !== pool[cur]) {
+        renderExercise(pool[cur], pool[cur].tipo === 'tabla' ? 0 : pool[cur].dadas);
+      }
+      showStudyView(fromSwipe, 'right');
     }
 
     // =========================================================================
@@ -1787,23 +1791,25 @@
       applySettings();
     }
 
-    function showStudyView(fromSwipe = false) {
+    function showStudyView(fromSwipe = false, enterFrom = 'right') {
       currentView = 'study';
       homeView.classList.add('view-hidden');
       guideView.classList.add('view-hidden');
       studyView.classList.remove('view-hidden');
       if (fromSwipe) {
-        studyView.classList.add('slide-in-prep-right');
+        const prepClass = enterFrom === 'left' ? 'slide-in-prep-left' : 'slide-in-prep-right';
+        studyView.classList.add(prepClass);
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
-            studyView.classList.remove('slide-in-prep-right');
+            studyView.classList.remove(prepClass);
           });
         });
       }
       applySettings();
     }
 
-    function showGuideView(fromSwipe = false) {
+    function showGuideView(fromSwipe = false, returnTo = 'home') {
+      guideReturnView = returnTo;
       currentView = 'guide';
       homeView.classList.add('view-hidden');
       studyView.classList.add('view-hidden');
@@ -1820,8 +1826,17 @@
       applySettings();
     }
 
+    function returnFromGuide(fromSwipe = false) {
+      if (guideReturnView === 'study' && currentExercise) {
+        showStudyView(fromSwipe, 'left');
+      } else {
+        showHomeView(fromSwipe);
+      }
+    }
+
     // Gestos en práctica:
     //  - Swipe → : arrastre 1:1 para volver al inicio
+    //  - Swipe ← : arrastre 1:1 para abrir la guía de repaso sin perder el ejercicio
     //  - Swipe ↓ : ejercicio anterior (si está arriba del scroll)
     //  - Swipe ↑ : ejercicio siguiente (si está abajo del scroll)
     let sTouchX = 0;
@@ -1863,14 +1878,22 @@
       if (sDragMode === null) {
         if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
         if (sTouchScrollEl && Math.abs(dx) > Math.abs(dy) * 1.2) {
-          if (dx < 0 || sTouchScrollEl.scrollLeft > 2) {
-            sDragMode = 'scroll';
-          } else {
+          const atLeftEdge = sTouchScrollEl.scrollLeft <= 2;
+          const atRightEdge = sTouchScrollEl.scrollLeft + sTouchScrollEl.clientWidth >= sTouchScrollEl.scrollWidth - 2;
+          if (dx > 0 && atLeftEdge) {
             sDragMode = 'home';
             studyView.style.transition = 'none';
+          } else if (dx < 0 && atRightEdge) {
+            sDragMode = 'guide';
+            studyView.style.transition = 'none';
+          } else {
+            sDragMode = 'scroll';
           }
         } else if (dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.35) {
           sDragMode = 'home';
+          studyView.style.transition = 'none';
+        } else if (dx < 0 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+          sDragMode = 'guide';
           studyView.style.transition = 'none';
         } else if (Math.abs(dy) > Math.abs(dx) * 1.2) {
           const atTop = studyCardArea.scrollTop <= 2;
@@ -1889,6 +1912,9 @@
       if (sDragMode === 'home') {
         e.preventDefault();
         studyView.style.transform = `translateX(${Math.max(0, dx)}px)`;
+      } else if (sDragMode === 'guide') {
+        e.preventDefault();
+        studyView.style.transform = `translateX(${Math.min(0, dx)}px)`;
       } else if (sDragMode === 'vertical') {
         e.preventDefault();
         const clamped = Math.max(-90, Math.min(90, dy * 0.38));
@@ -1939,10 +1965,11 @@
         return;
       }
 
-      if (sDragMode !== 'home') {
+      if (sDragMode !== 'home' && sDragMode !== 'guide') {
         sDragMode = null;
         return;
       }
+      const mode = sDragMode;
       suppressNextClick = true;
       setTimeout(() => { suppressNextClick = false; }, 100);
       const t = e.changedTouches[0];
@@ -1951,15 +1978,21 @@
       isTransitioning = true;
       studyView.style.transition = `transform ${snapMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
 
-      const commit = dx > 75 || sVx > 0.4;
+      const commit = mode === 'home'
+        ? (dx > 75 || sVx > 0.4)
+        : (dx < -75 || sVx < -0.4);
       if (commit) {
-        studyView.style.transform = 'translateX(108%)';
+        studyView.style.transform = mode === 'home' ? 'translateX(108%)' : 'translateX(-108%)';
         setTimeout(() => {
           studyView.style.transition = 'none';
           studyView.style.transform = '';
           void studyView.offsetWidth;
           studyView.style.transition = '';
-          showHomeView(true);
+          if (mode === 'home') {
+            showHomeView(true);
+          } else {
+            showGuideView(true, 'study');
+          }
           sDragMode = null;
           isTransitioning = false;
         }, snapMs);
@@ -2041,7 +2074,7 @@
           guideView.style.transform = '';
           void guideView.offsetWidth;
           guideView.style.transition = '';
-          showHomeView(true);
+          returnFromGuide(true);
           gDragMode = null;
           isTransitioning = false;
         }, snapMs);
@@ -2066,12 +2099,17 @@
         return;
       }
       if (currentView === 'guide') {
-        if (e.key === 'Escape') showHomeView(true);
+        if (e.key === 'Escape' || e.key === 'ArrowLeft') returnFromGuide(true);
         return;
       }
       if (currentView !== 'study') return;
       if (e.key === 'Escape') {
         showHomeView(true);
+        return;
+      }
+      if (e.key === 'ArrowRight' || e.key === 'g' || e.key === 'G') {
+        e.preventDefault();
+        showGuideView(true, 'study');
         return;
       }
       if (e.key === ' ' || e.key === 'Enter') {
