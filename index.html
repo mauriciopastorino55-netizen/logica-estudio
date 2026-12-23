@@ -124,6 +124,7 @@
 
     .home-view.slide-out-left { transform: translateX(-105%); opacity: 0; }
     .home-view.slide-in-prep-left { transform: translateX(-105%); opacity: 0; transition: none !important; }
+    .home-view.slide-in-prep-right { transform: translateX(105%); opacity: 0; transition: none !important; }
 
     .home-header {
       position: relative;
@@ -147,6 +148,13 @@
       background: linear-gradient(135deg, var(--title-grad-start) 25%, var(--accent-2) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+    }
+
+    .home-header-left {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
     }
 
     .home-header-actions {
@@ -504,6 +512,10 @@
       align-items: center;
     }
 
+    .study-unit.is-form {
+      max-width: 540px;
+    }
+
     .lg-cab {
       font-family: var(--math-font);
       font-size: calc(var(--lg-size) * 0.72);
@@ -553,6 +565,114 @@
       align-items: center;
       gap: 16px;
       width: 100%;
+    }
+
+    .lg-grid.mode-form {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .fm-text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: clamp(16px, calc(var(--lg-size) * 0.84), 24px);
+      line-height: 1.52;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 15px 17px;
+      font-weight: 500;
+    }
+
+    .fm-dicc {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 0 4px;
+      font-size: clamp(14px, calc(var(--lg-size) * 0.72), 19px);
+      line-height: 1.4;
+    }
+
+    .fm-dicc-row {
+      display: grid;
+      grid-template-columns: 1.4em minmax(0, 1fr);
+      column-gap: 8px;
+      align-items: baseline;
+    }
+
+    .fm-var {
+      font-family: var(--math-font);
+      color: var(--accent-2);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .fm-def {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      color: var(--muted);
+    }
+
+    .fm-prems {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 4px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .fm-prem-row {
+      display: grid;
+      grid-template-columns: 1.4em minmax(0, 1fr);
+      column-gap: 8px;
+      align-items: baseline;
+      font-size: clamp(18px, var(--lg-size), 28px);
+      line-height: 1.3;
+    }
+
+    .fm-prem-num {
+      font-size: 0.64em;
+      color: var(--muted);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.85;
+    }
+
+    .fm-prem-form {
+      font-family: var(--math-font);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .fm-res-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 4px 4px 0;
+    }
+
+    .fm-res-wrap.is-single {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      text-align: center;
+    }
+
+    .fm-res {
+      font-family: var(--math-font);
+      font-size: clamp(20px, calc(var(--lg-size) * 1.12), 32px);
+      font-weight: 750;
+      color: var(--word-color);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .fm-nota {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: clamp(12.5px, calc(var(--lg-size) * 0.60), 15.5px);
+      line-height: 1.45;
+      color: var(--muted);
     }
 
     .tt-scroll {
@@ -873,6 +993,30 @@
       <div class="deck-list" id="levelList"></div>
     </section>
 
+    <!-- ============ SUBMENÚ ============ -->
+    <section class="home-view view-hidden" id="subView">
+      <header class="home-header">
+        <div class="home-header-left">
+          <button type="button" class="btn-icon" id="subBackBtn" aria-label="Volver">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+        </div>
+        <div class="home-title" id="subTitle">Formalización</div>
+        <div class="home-header-actions">
+          <button type="button" class="btn-icon" id="subSettingsBtn" aria-label="Ajustes">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="deck-list" id="subLevelList"></div>
+    </section>
+
     <!-- ============ GUÍA DE REPASO ============ -->
     <section class="guide-view view-hidden" id="guideView">
       <div class="guide-inner" id="guideInner"></div>
@@ -949,13 +1093,31 @@
       lgSize: 22
     };
 
+    const SUBGROUPS = {
+      formalizacion: {
+        title: 'Formalización',
+        levels: [
+          { id: 6, title: 'Oraciones', desc: 'Conectivos y trampas del condicional', example: 'solo si' },
+          { id: 7, title: 'Razonamientos', desc: 'Premisas, conclusión y diccionario', example: '∴ q' }
+        ]
+      }
+    };
+
     const LEVELS = [
+      { group: 'formalizacion', title: 'Formalización', desc: 'Lenguaje natural a fórmulas', example: '2 niveles ›' },
       { id: 1, title: 'Evaluación', desc: 'Valores de verdad', example: 'p → q' },
       { id: 5, title: 'Tablas de verdad', desc: 'Clasificar fórmulas', example: '1 · 0' },
       { id: 2, title: 'Equivalencias', desc: 'Simplificar con leyes', example: '¬(p ∧ q)' },
       { id: 3, title: 'Deducción I', desc: 'Reglas de inferencia', example: 'MP, MT' },
       { id: 4, title: 'Deducción II', desc: 'Inferencia y equivalencias', example: 'DM, Cond' }
     ];
+
+    function getParentGroup(levelId) {
+      for (const [key, grp] of Object.entries(SUBGROUPS)) {
+        if (grp.levels.some(l => l.id === levelId)) return key;
+      }
+      return null;
+    }
 
     const GUIA = [
       {
@@ -1009,6 +1171,24 @@
           ['Recíproca', 'q → p  (no equivale)'],
           ['Contraria', '¬p → ¬q  (no equivale)'],
           ['Contrarrec.', '¬q → ¬p  (sí equivale)']
+        ]
+      },
+      {
+        titulo: 'Formalización (español → lógica)',
+        texto: 'Escribí siempre el diccionario en afirmativo y dejá las negaciones afuera con ¬.',
+        rows: [
+          ['si A, B', 'A → B  (también «B si A»)'],
+          ['A solo si B', 'A → B  («solo si» va al consecuente)'],
+          ['suficiente', 'Es suficiente A para B  ⇒  A → B'],
+          ['necesario', 'Es necesario A para B  ⇒  B → A'],
+          ['a menos que', 'A a menos que B  ⇒  ¬B → A  (≡ A ∨ B)'],
+          ['ni A ni B', '¬A ∧ ¬B  (≡ ¬(A ∨ B))'],
+          ['pero / aunque', 'A ∧ B  (también «sin embargo»)'],
+          ['si y solo si', 'A ↔ B  (necesaria y suficiente)']
+        ],
+        bullets: [
+          'Indicadores de premisa: ya que, puesto que, dado que, porque, pues, como.',
+          'Indicadores de conclusión: por lo tanto, luego, en consecuencia, así que, por ende, de modo que, por consiguiente.'
         ]
       },
       {
@@ -1113,8 +1293,9 @@
 
     let settings = loadSettings();
     let progress = loadProgress();
-    let currentView = 'home'; // 'home' | 'study' | 'guide'
-    let guideReturnView = 'home'; // 'home' | 'study'
+    let currentView = 'home'; // 'home' | 'sub' | 'study' | 'guide'
+    let activeSubGroup = null;
+    let guideReturnView = 'home'; // 'home' | 'sub' | 'study'
     let isTransitioning = false;
     let suppressNextClick = false;
 
@@ -1124,6 +1305,11 @@
     let revealIndex = 0;
 
     const homeView = document.getElementById('homeView');
+    const subView = document.getElementById('subView');
+    const subTitle = document.getElementById('subTitle');
+    const subLevelList = document.getElementById('subLevelList');
+    const subBackBtn = document.getElementById('subBackBtn');
+    const subSettingsBtn = document.getElementById('subSettingsBtn');
     const guideView = document.getElementById('guideView');
     const guideInner = document.getElementById('guideInner');
     const studyView = document.getElementById('studyView');
@@ -1193,6 +1379,8 @@
     }
 
     openSettingsBtn.addEventListener('click', openSettingsDrawer);
+    subSettingsBtn.addEventListener('click', openSettingsDrawer);
+    subBackBtn.addEventListener('click', () => showHomeView(true));
     studySettingsBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       openSettingsDrawer();
@@ -1225,13 +1413,18 @@
     function setRevealMode(mode) {
       if (settings.revealMode === mode) return;
       let completedCount = currentExercise
-        ? (currentExercise.tipo === 'tabla' ? 0 : currentExercise.dadas)
+        ? ((currentExercise.tipo === 'tabla' || currentExercise.tipo === 'form') ? 0 : currentExercise.dadas)
         : 1;
       if (currentExercise && revealSteps.length > 0) {
         if (currentExercise.tipo === 'tabla') {
           for (let i = 0; i < revealIndex; i++) {
             const step = revealSteps[i];
             if (step.colEnd) completedCount = Math.max(completedCount, step.colOrder);
+          }
+        } else if (currentExercise.tipo === 'form') {
+          for (let i = 0; i < revealIndex; i++) {
+            const step = revealSteps[i];
+            if (step.stepEnd) completedCount = Math.max(completedCount, step.formStep);
           }
         } else {
           for (let i = 0; i < revealIndex; i++) {
@@ -1409,6 +1602,52 @@
 
       LEVELS.forEach(lvl => {
         const item = document.createElement('div');
+        const isActive = lvl.group
+          ? getParentGroup(activeLevelId) === lvl.group
+          : lvl.id === activeLevelId;
+        item.className = 'deck-item' + (isActive ? ' active' : '');
+        item.setAttribute('role', 'button');
+        item.setAttribute('tabindex', '0');
+
+        const info = document.createElement('div');
+        info.className = 'deck-info';
+
+        const name = document.createElement('div');
+        name.className = 'deck-name';
+        name.textContent = lvl.title;
+
+        const meta = document.createElement('div');
+        meta.className = 'deck-meta';
+        meta.textContent = lvl.desc;
+
+        info.appendChild(name);
+        info.appendChild(meta);
+        item.appendChild(info);
+
+        if (lvl.example) {
+          const exEl = document.createElement('div');
+          exEl.className = 'deck-example';
+          exEl.textContent = lvl.example;
+          item.appendChild(exEl);
+        }
+
+        if (lvl.group) {
+          item.addEventListener('click', () => showSubView(lvl.group, true, 'right'));
+        } else {
+          item.addEventListener('click', () => openLevel(lvl.id, true));
+        }
+        levelList.appendChild(item);
+      });
+    }
+
+    function renderSubList(groupKey) {
+      const grp = SUBGROUPS[groupKey];
+      if (!grp) return;
+      subTitle.textContent = grp.title;
+      subLevelList.innerHTML = '';
+
+      grp.levels.forEach(lvl => {
+        const item = document.createElement('div');
         item.className = 'deck-item' + (lvl.id === activeLevelId ? ' active' : '');
         item.setAttribute('role', 'button');
         item.setAttribute('tabindex', '0');
@@ -1436,7 +1675,7 @@
         }
 
         item.addEventListener('click', () => openLevel(lvl.id, true));
-        levelList.appendChild(item);
+        subLevelList.appendChild(item);
       });
     }
 
@@ -1444,12 +1683,14 @@
       const pool = getPoolForLevel(levelId);
       if (pool.length === 0) return;
       activeLevelId = levelId;
+      activeSubGroup = getParentGroup(levelId);
       progress.activeLevelId = levelId;
       const cur = getCursor(levelId, pool.length);
       progress.cursors[levelId] = cur;
       saveProgress();
       if (currentExercise !== pool[cur]) {
-        renderExercise(pool[cur], pool[cur].tipo === 'tabla' ? 0 : pool[cur].dadas);
+        const ex = pool[cur];
+        renderExercise(ex, (ex.tipo === 'tabla' || ex.tipo === 'form') ? 0 : ex.dadas);
       }
       showStudyView(fromSwipe, 'right');
     }
@@ -1640,13 +1881,155 @@
       requestAnimationFrame(updateStudyOverflow);
     }
 
+    function renderFormExercise(ex, visibleSteps = 0) {
+      const initialSteps = typeof visibleSteps === 'number' ? Math.max(0, visibleSteps) : 0;
+      const premisas = Array.isArray(ex.premisas) ? ex.premisas : [];
+      const hasPremisas = premisas.length > 0;
+
+      lgCab.textContent = '';
+      lgCab.className = 'lg-cab';
+
+      studyUnit.classList.remove('is-tabla');
+      studyUnit.classList.add('is-form');
+      lgGrid.innerHTML = '';
+      lgGrid.className = 'lg-grid mode-form';
+
+      revealSteps = [];
+      revealIndex = 0;
+
+      // 1. Enunciado siempre visible
+      const textEl = document.createElement('div');
+      textEl.className = 'fm-text';
+      textEl.textContent = ex.texto;
+      lgGrid.appendChild(textEl);
+
+      // 2. Diccionario (formStep = 1)
+      const diccWrap = document.createElement('div');
+      diccWrap.className = 'fm-dicc';
+      const diccHidden = 1 > initialSteps;
+      const diccRows = [];
+      (ex.dicc || []).forEach(([v, def]) => {
+        const row = document.createElement('div');
+        row.className = 'fm-dicc-row';
+        if (diccHidden) row.classList.add('lg-hidden');
+
+        const varEl = document.createElement('div');
+        varEl.className = 'fm-var';
+        varEl.textContent = v + ':';
+
+        const defEl = document.createElement('div');
+        defEl.className = 'fm-def';
+        defEl.textContent = def;
+
+        row.appendChild(varEl);
+        row.appendChild(defEl);
+        diccWrap.appendChild(row);
+        diccRows.push(row);
+      });
+      lgGrid.appendChild(diccWrap);
+
+      if (diccHidden && diccRows.length > 0) {
+        if (settings.revealMode === 'part') {
+          diccRows.forEach((row, ri) => {
+            revealSteps.push({
+              nodes: [row],
+              target: row,
+              formStep: 1,
+              stepEnd: ri === diccRows.length - 1
+            });
+          });
+        } else {
+          revealSteps.push({
+            nodes: diccRows,
+            target: diccWrap,
+            formStep: 1,
+            stepEnd: true
+          });
+        }
+      }
+
+      // 3. Premisas numeradas (formStep = 2 .. 1 + premisas.length)
+      if (hasPremisas) {
+        const premsWrap = document.createElement('div');
+        premsWrap.className = 'fm-prems';
+        premisas.forEach((pr, pi) => {
+          const stepNum = 2 + pi;
+          const hidden = stepNum > initialSteps;
+          const row = document.createElement('div');
+          row.className = 'fm-prem-row';
+          if (hidden) row.classList.add('lg-hidden');
+
+          const numEl = document.createElement('div');
+          numEl.className = 'fm-prem-num';
+          numEl.textContent = (pi + 1) + '.';
+
+          const formEl = document.createElement('div');
+          formEl.className = 'fm-prem-form';
+          formEl.textContent = pr;
+
+          row.appendChild(numEl);
+          row.appendChild(formEl);
+          premsWrap.appendChild(row);
+
+          if (hidden) {
+            revealSteps.push({
+              nodes: [row],
+              target: row,
+              formStep: stepNum,
+              stepEnd: true
+            });
+          }
+        });
+        lgGrid.appendChild(premsWrap);
+      }
+
+      // 4. Fórmula final / Conclusión (formStep = 2 + premisas.length)
+      const resStepNum = 2 + premisas.length;
+      const resHidden = resStepNum > initialSteps;
+      const resWrap = document.createElement('div');
+      resWrap.className = 'fm-res-wrap' + (hasPremisas ? '' : ' is-single');
+      if (resHidden) resWrap.classList.add('lg-hidden');
+
+      const resEl = document.createElement('div');
+      resEl.className = 'fm-res';
+      resEl.textContent = (hasPremisas ? '∴ ' : '') + ex.formula;
+      resWrap.appendChild(resEl);
+
+      if (ex.nota) {
+        const notaEl = document.createElement('div');
+        notaEl.className = 'fm-nota';
+        notaEl.textContent = ex.nota;
+        resWrap.appendChild(notaEl);
+      }
+
+      lgGrid.appendChild(resWrap);
+
+      if (resHidden) {
+        revealSteps.push({
+          nodes: [resWrap],
+          target: resWrap,
+          formStep: resStepNum,
+          stepEnd: true
+        });
+      }
+
+      studyCardArea.scrollTop = 0;
+      requestAnimationFrame(updateStudyOverflow);
+    }
+
     function renderExercise(ex, visibleLines = null) {
       currentExercise = ex;
       if (ex.tipo === 'tabla') {
+        studyUnit.classList.remove('is-form');
         renderTablaExercise(ex, typeof visibleLines === 'number' ? visibleLines : 0);
         return;
       }
+      if (ex.tipo === 'form') {
+        renderFormExercise(ex, typeof visibleLines === 'number' ? visibleLines : 0);
+        return;
+      }
       studyUnit.classList.remove('is-tabla');
+      studyUnit.classList.remove('is-form');
       const initialVisible = typeof visibleLines === 'number' ? Math.max(ex.dadas, visibleLines) : ex.dadas;
 
       lgCab.textContent = ex.tipo === 'eval'
@@ -1750,7 +2133,7 @@
       const nextIdx = getCursor(activeLevelId, pool.length) + 1;
       setCursor(activeLevelId, nextIdx, pool.length);
       const nextEx = pool[progress.cursors[activeLevelId]];
-      renderExercise(nextEx, nextEx.tipo === 'tabla' ? 0 : nextEx.dadas);
+      renderExercise(nextEx, (nextEx.tipo === 'tabla' || nextEx.tipo === 'form') ? 0 : nextEx.dadas);
       return true;
     }
 
@@ -1762,7 +2145,7 @@
       if (cur <= 0) return false;
       setCursor(activeLevelId, cur - 1, pool.length);
       const nextEx = pool[progress.cursors[activeLevelId]];
-      renderExercise(nextEx, nextEx.tipo === 'tabla' ? 0 : nextEx.dadas);
+      renderExercise(nextEx, (nextEx.tipo === 'tabla' || nextEx.tipo === 'form') ? 0 : nextEx.dadas);
       return true;
     }
 
@@ -1776,6 +2159,7 @@
     // =========================================================================
     function showHomeView(fromSwipe = false) {
       currentView = 'home';
+      subView.classList.add('view-hidden');
       studyView.classList.add('view-hidden');
       guideView.classList.add('view-hidden');
       homeView.classList.remove('view-hidden');
@@ -1791,9 +2175,34 @@
       applySettings();
     }
 
+    function showSubView(groupKey, fromSwipe = false, enterFrom = 'right') {
+      if (!SUBGROUPS[groupKey]) {
+        showHomeView(fromSwipe);
+        return;
+      }
+      activeSubGroup = groupKey;
+      currentView = 'sub';
+      homeView.classList.add('view-hidden');
+      studyView.classList.add('view-hidden');
+      guideView.classList.add('view-hidden');
+      subView.classList.remove('view-hidden');
+      renderSubList(groupKey);
+      if (fromSwipe) {
+        const prepClass = enterFrom === 'left' ? 'slide-in-prep-left' : 'slide-in-prep-right';
+        subView.classList.add(prepClass);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            subView.classList.remove(prepClass);
+          });
+        });
+      }
+      applySettings();
+    }
+
     function showStudyView(fromSwipe = false, enterFrom = 'right') {
       currentView = 'study';
       homeView.classList.add('view-hidden');
+      subView.classList.add('view-hidden');
       guideView.classList.add('view-hidden');
       studyView.classList.remove('view-hidden');
       if (fromSwipe) {
@@ -1812,6 +2221,7 @@
       guideReturnView = returnTo;
       currentView = 'guide';
       homeView.classList.add('view-hidden');
+      subView.classList.add('view-hidden');
       studyView.classList.add('view-hidden');
       guideView.classList.remove('view-hidden');
       guideView.scrollTop = 0;
@@ -1826,9 +2236,20 @@
       applySettings();
     }
 
+    function returnFromStudy(fromSwipe = false) {
+      const parentGroup = getParentGroup(activeLevelId);
+      if (parentGroup) {
+        showSubView(parentGroup, fromSwipe, 'left');
+      } else {
+        showHomeView(fromSwipe);
+      }
+    }
+
     function returnFromGuide(fromSwipe = false) {
       if (guideReturnView === 'study' && currentExercise) {
         showStudyView(fromSwipe, 'left');
+      } else if (guideReturnView === 'sub' && activeSubGroup) {
+        showSubView(activeSubGroup, fromSwipe, 'left');
       } else {
         showHomeView(fromSwipe);
       }
@@ -1989,7 +2410,7 @@
           void studyView.offsetWidth;
           studyView.style.transition = '';
           if (mode === 'home') {
-            showHomeView(true);
+            returnFromStudy(true);
           } else {
             showGuideView(true, 'study');
           }
@@ -2092,6 +2513,112 @@
     guideView.addEventListener('touchend', finishGuideSwipe, { passive: true });
     guideView.addEventListener('touchcancel', finishGuideSwipe, { passive: true });
 
+    // Gestos en submenú:
+    //  - Swipe → (arrastre 1:1): volver a inicio
+    //  - Swipe ← : volver al último subnivel activo de este grupo
+    let subTouchX = 0;
+    let subTouchY = 0;
+    let subLastX = 0;
+    let subLastTime = 0;
+    let subVx = 0;
+    let subDragMode = null;
+
+    subView.addEventListener('touchstart', (e) => {
+      if (isTransitioning || settingsDrawer.classList.contains('open') || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      subTouchX = subLastX = t.clientX;
+      subTouchY = t.clientY;
+      subLastTime = Date.now();
+      subVx = 0;
+      subDragMode = null;
+    }, { passive: true });
+
+    subView.addEventListener('touchmove', (e) => {
+      if (isTransitioning || settingsDrawer.classList.contains('open') || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const dx = t.clientX - subTouchX;
+      const dy = t.clientY - subTouchY;
+      const now = Date.now();
+      const dt = Math.max(8, now - subLastTime);
+      subVx = 0.65 * ((t.clientX - subLastX) / dt) + 0.35 * subVx;
+      subLastX = t.clientX;
+      subLastTime = now;
+
+      if (subDragMode === null) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+          subDragMode = 'home';
+          subView.style.transition = 'none';
+        } else if (dx < 0 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+          subDragMode = 'forward';
+        } else {
+          subDragMode = 'scroll';
+        }
+      }
+
+      if (subDragMode === 'home') {
+        e.preventDefault();
+        subView.style.transform = `translateX(${Math.max(0, dx)}px)`;
+      }
+    }, { passive: false });
+
+    function finishSubSwipe(e) {
+      if (subDragMode === 'forward') {
+        const dx = e.changedTouches[0].clientX - subTouchX;
+        const dy = e.changedTouches[0].clientY - subTouchY;
+        subDragMode = null;
+        if (
+          activeLevelId !== null &&
+          getParentGroup(activeLevelId) === activeSubGroup &&
+          dx < -55 &&
+          Math.abs(dx) > Math.abs(dy) * 1.4
+        ) {
+          isTransitioning = true;
+          subView.classList.add('slide-out-left');
+          setTimeout(() => {
+            subView.classList.remove('slide-out-left');
+            openLevel(activeLevelId, true);
+            isTransitioning = false;
+          }, 160);
+        }
+        return;
+      }
+      if (subDragMode !== 'home') {
+        subDragMode = null;
+        return;
+      }
+      const t = e.changedTouches[0];
+      const dx = t.clientX - subTouchX;
+      const snapMs = 190;
+      isTransitioning = true;
+      subView.style.transition = `transform ${snapMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+
+      const commit = dx > 75 || subVx > 0.4;
+      if (commit) {
+        subView.style.transform = 'translateX(108%)';
+        setTimeout(() => {
+          subView.style.transition = 'none';
+          subView.style.transform = '';
+          void subView.offsetWidth;
+          subView.style.transition = '';
+          showHomeView(true);
+          subDragMode = null;
+          isTransitioning = false;
+        }, snapMs);
+      } else {
+        subView.style.transform = 'translateX(0)';
+        setTimeout(() => {
+          subView.style.transition = '';
+          subView.style.transform = '';
+          subDragMode = null;
+          isTransitioning = false;
+        }, snapMs);
+      }
+    }
+
+    subView.addEventListener('touchend', finishSubSwipe, { passive: true });
+    subView.addEventListener('touchcancel', finishSubSwipe, { passive: true });
+
     // Atajos de teclado en PC
     document.addEventListener('keydown', (e) => {
       if (settingsDrawer.classList.contains('open')) {
@@ -2102,9 +2629,13 @@
         if (e.key === 'Escape' || e.key === 'ArrowLeft') returnFromGuide(true);
         return;
       }
+      if (currentView === 'sub') {
+        if (e.key === 'Escape' || e.key === 'ArrowLeft') showHomeView(true);
+        return;
+      }
       if (currentView !== 'study') return;
       if (e.key === 'Escape') {
-        showHomeView(true);
+        returnFromStudy(true);
         return;
       }
       if (e.key === 'ArrowRight' || e.key === 'g' || e.key === 'G') {
