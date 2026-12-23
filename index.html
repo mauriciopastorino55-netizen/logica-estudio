@@ -577,8 +577,8 @@
 
     .fm-text {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      font-size: clamp(16px, calc(var(--lg-size) * 0.84), 24px);
-      line-height: 1.52;
+      font-size: calc(var(--lg-size) * 0.88);
+      line-height: 1.5;
       color: var(--text);
       background: var(--surface);
       border: 1px solid var(--border-strong);
@@ -590,9 +590,9 @@
     .fm-dicc {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
       padding: 0 4px;
-      font-size: clamp(14px, calc(var(--lg-size) * 0.72), 19px);
+      font-size: calc(var(--lg-size) * 0.88);
       line-height: 1.4;
     }
 
@@ -633,7 +633,7 @@
       grid-template-columns: 1.4em minmax(0, 1fr);
       column-gap: 8px;
       align-items: baseline;
-      font-size: clamp(18px, var(--lg-size), 28px);
+      font-size: var(--lg-size);
       line-height: 1.3;
     }
 
@@ -654,7 +654,7 @@
     .fm-res-wrap {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
       padding: 4px 4px 0;
     }
 
@@ -666,7 +666,7 @@
 
     .fm-res {
       font-family: var(--math-font);
-      font-size: clamp(20px, calc(var(--lg-size) * 1.12), 32px);
+      font-size: calc(var(--lg-size) * 1.12);
       font-weight: 750;
       color: var(--word-color);
       line-height: 1.3;
@@ -675,7 +675,7 @@
 
     .fm-nota {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      font-size: clamp(12.5px, calc(var(--lg-size) * 0.60), 15.5px);
+      font-size: calc(var(--lg-size) * 0.66);
       line-height: 1.45;
       color: var(--muted);
     }
@@ -698,7 +698,7 @@
       border-collapse: collapse;
       font-family: var(--math-font);
       font-variant-numeric: tabular-nums;
-      font-size: clamp(14px, calc(var(--lg-size) * 0.84), 26px);
+      font-size: clamp(16px, calc(var(--lg-size) * 0.84), 34px);
       line-height: 1.25;
       margin: 0 auto;
     }
@@ -1082,7 +1082,7 @@
         <span>Tamaño de letra</span>
         <span id="lgSizeVal">22 px</span>
       </div>
-      <input type="range" id="lgSizeSlider" min="16" max="30" step="1" value="22" />
+      <input type="range" id="lgSizeSlider" min="20" max="42" step="1" value="22" />
     </div>
   </section>
 
@@ -1102,8 +1102,8 @@
       formalizacion: {
         title: 'Formalización',
         levels: [
-          { id: 6, title: 'Oraciones', desc: 'Conectivos y trampas del condicional', example: 'solo si' },
-          { id: 7, title: 'Razonamientos', desc: 'Premisas, conclusión y diccionario', example: '∴ q' }
+          { id: 6, title: 'Oraciones', desc: 'Conectivos y trampas del condicional' },
+          { id: 7, title: 'Razonamientos', desc: 'Premisas, conclusión y diccionario' }
         ]
       }
     };
@@ -1360,7 +1360,7 @@
       posTopBtn.classList.toggle('active', isTop);
       studyView.classList.toggle('pos-top', isTop);
 
-      const sz = Math.max(16, Math.min(30, Number(settings.lgSize) || 22));
+      const sz = Math.max(20, Math.min(42, Number(settings.lgSize) || 22));
       settings.lgSize = sz;
       document.documentElement.style.setProperty('--lg-size', sz + 'px');
       lgSizeSlider.value = String(sz);
@@ -1912,40 +1912,51 @@
       const diccWrap = document.createElement('div');
       diccWrap.className = 'fm-dicc';
       const diccHidden = 1 > initialSteps;
-      const diccRows = [];
+      const diccItems = [];
       (ex.dicc || []).forEach(([v, def]) => {
         const row = document.createElement('div');
         row.className = 'fm-dicc-row';
-        if (diccHidden) row.classList.add('lg-hidden');
 
         const varEl = document.createElement('div');
         varEl.className = 'fm-var';
         varEl.textContent = v + ':';
+        if (diccHidden) varEl.classList.add('lg-hidden');
 
         const defEl = document.createElement('div');
         defEl.className = 'fm-def';
         defEl.textContent = def;
+        if (diccHidden) defEl.classList.add('lg-hidden');
 
         row.appendChild(varEl);
         row.appendChild(defEl);
         diccWrap.appendChild(row);
-        diccRows.push(row);
+        diccItems.push({ row, varEl, defEl });
       });
       lgGrid.appendChild(diccWrap);
 
-      if (diccHidden && diccRows.length > 0) {
+      if (diccHidden && diccItems.length > 0) {
         if (settings.revealMode === 'part') {
-          diccRows.forEach((row, ri) => {
+          diccItems.forEach((item, ri) => {
             revealSteps.push({
-              nodes: [row],
-              target: row,
+              nodes: [item.varEl],
+              target: item.row,
               formStep: 1,
-              stepEnd: ri === diccRows.length - 1
+              stepEnd: false
+            });
+            revealSteps.push({
+              nodes: [item.defEl],
+              target: item.row,
+              formStep: 1,
+              stepEnd: ri === diccItems.length - 1
             });
           });
         } else {
+          const allDiccNodes = [];
+          diccItems.forEach(item => {
+            allDiccNodes.push(item.varEl, item.defEl);
+          });
           revealSteps.push({
-            nodes: diccRows,
+            nodes: allDiccNodes,
             target: diccWrap,
             formStep: 1,
             stepEnd: true
@@ -2046,11 +2057,13 @@
       resWrap.appendChild(resEl);
 
       let notaEl = null;
+      const notaStepNum = resStepNum + 1;
+      const notaHidden = notaStepNum > initialSteps;
       if (ex.nota) {
         notaEl = document.createElement('div');
         notaEl.className = 'fm-nota';
         notaEl.textContent = ex.nota;
-        if (resHidden) notaEl.classList.add('lg-hidden');
+        if (notaHidden) notaEl.classList.add('lg-hidden');
         resWrap.appendChild(notaEl);
       }
 
@@ -2063,13 +2076,11 @@
             const nodes = [];
             if (idx === 0 && prefixSpan) nodes.push(prefixSpan);
             nodes.push(sp);
-            const isLast = idx === resSpans.length - 1;
-            if (isLast && notaEl) nodes.push(notaEl);
             revealSteps.push({
               nodes,
               target: resEl,
               formStep: resStepNum,
-              stepEnd: isLast,
+              stepEnd: idx === resSpans.length - 1,
               onReveal: idx === 0 ? onResReveal : null
             });
           });
@@ -2077,15 +2088,23 @@
           const allNodes = [];
           if (prefixSpan) allNodes.push(prefixSpan);
           allNodes.push(...resSpans);
-          if (notaEl) allNodes.push(notaEl);
           revealSteps.push({
             nodes: allNodes,
-            target: resWrap,
+            target: resEl,
             formStep: resStepNum,
             stepEnd: true,
             onReveal: onResReveal
           });
         }
+      }
+
+      if (notaEl && notaHidden) {
+        revealSteps.push({
+          nodes: [notaEl],
+          target: notaEl,
+          formStep: notaStepNum,
+          stepEnd: true
+        });
       }
 
       studyCardArea.scrollTop = 0;
