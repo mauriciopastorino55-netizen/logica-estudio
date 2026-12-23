@@ -623,6 +623,11 @@
       border-top: 1px solid var(--border);
     }
 
+    .fm-prems.fm-unrevealed,
+    .fm-res-wrap.is-single.fm-unrevealed {
+      border-top-color: transparent;
+    }
+
     .fm-prem-row {
       display: grid;
       grid-template-columns: 1.4em minmax(0, 1fr);
@@ -1951,33 +1956,57 @@
       // 3. Premisas numeradas (formStep = 2 .. 1 + premisas.length)
       if (hasPremisas) {
         const premsWrap = document.createElement('div');
-        premsWrap.className = 'fm-prems';
+        premsWrap.className = 'fm-prems' + (2 > initialSteps ? ' fm-unrevealed' : '');
         premisas.forEach((pr, pi) => {
           const stepNum = 2 + pi;
           const hidden = stepNum > initialSteps;
           const row = document.createElement('div');
           row.className = 'fm-prem-row';
-          if (hidden) row.classList.add('lg-hidden');
 
           const numEl = document.createElement('div');
           numEl.className = 'fm-prem-num';
           numEl.textContent = (pi + 1) + '.';
+          if (hidden) numEl.classList.add('lg-hidden');
 
           const formEl = document.createElement('div');
           formEl.className = 'fm-prem-form';
-          formEl.textContent = pr;
+          const pieces = splitPieces(pr);
+          const pieceSpans = pieces.map((piece, idx) => {
+            if (idx > 0) formEl.appendChild(document.createTextNode(' '));
+            const sp = document.createElement('span');
+            sp.className = 'lg-piece';
+            sp.textContent = piece;
+            if (hidden) sp.classList.add('lg-hidden');
+            formEl.appendChild(sp);
+            return sp;
+          });
 
           row.appendChild(numEl);
           row.appendChild(formEl);
           premsWrap.appendChild(row);
 
           if (hidden) {
-            revealSteps.push({
-              nodes: [row],
-              target: row,
-              formStep: stepNum,
-              stepEnd: true
-            });
+            const onFirstPrem = pi === 0 ? () => premsWrap.classList.remove('fm-unrevealed') : null;
+            if (settings.revealMode === 'part') {
+              pieceSpans.forEach((sp, idx) => {
+                const nodes = idx === 0 ? [numEl, sp] : [sp];
+                revealSteps.push({
+                  nodes,
+                  target: formEl,
+                  formStep: stepNum,
+                  stepEnd: idx === pieceSpans.length - 1,
+                  onReveal: idx === 0 ? onFirstPrem : null
+                });
+              });
+            } else {
+              revealSteps.push({
+                nodes: [numEl, ...pieceSpans],
+                target: row,
+                formStep: stepNum,
+                stepEnd: true,
+                onReveal: onFirstPrem
+              });
+            }
           }
         });
         lgGrid.appendChild(premsWrap);
@@ -1987,30 +2016,76 @@
       const resStepNum = 2 + premisas.length;
       const resHidden = resStepNum > initialSteps;
       const resWrap = document.createElement('div');
-      resWrap.className = 'fm-res-wrap' + (hasPremisas ? '' : ' is-single');
-      if (resHidden) resWrap.classList.add('lg-hidden');
+      resWrap.className = 'fm-res-wrap'
+        + (hasPremisas ? '' : ' is-single')
+        + (resHidden ? ' fm-unrevealed' : '');
 
       const resEl = document.createElement('div');
       resEl.className = 'fm-res';
-      resEl.textContent = (hasPremisas ? '∴ ' : '') + ex.formula;
+
+      let prefixSpan = null;
+      if (hasPremisas) {
+        prefixSpan = document.createElement('span');
+        prefixSpan.className = 'lg-piece';
+        prefixSpan.textContent = '∴';
+        if (resHidden) prefixSpan.classList.add('lg-hidden');
+        resEl.appendChild(prefixSpan);
+        resEl.appendChild(document.createTextNode(' '));
+      }
+
+      const resPieces = splitPieces(ex.formula);
+      const resSpans = resPieces.map((piece, idx) => {
+        if (idx > 0) resEl.appendChild(document.createTextNode(' '));
+        const sp = document.createElement('span');
+        sp.className = 'lg-piece';
+        sp.textContent = piece;
+        if (resHidden) sp.classList.add('lg-hidden');
+        resEl.appendChild(sp);
+        return sp;
+      });
       resWrap.appendChild(resEl);
 
+      let notaEl = null;
       if (ex.nota) {
-        const notaEl = document.createElement('div');
+        notaEl = document.createElement('div');
         notaEl.className = 'fm-nota';
         notaEl.textContent = ex.nota;
+        if (resHidden) notaEl.classList.add('lg-hidden');
         resWrap.appendChild(notaEl);
       }
 
       lgGrid.appendChild(resWrap);
 
       if (resHidden) {
-        revealSteps.push({
-          nodes: [resWrap],
-          target: resWrap,
-          formStep: resStepNum,
-          stepEnd: true
-        });
+        const onResReveal = () => resWrap.classList.remove('fm-unrevealed');
+        if (settings.revealMode === 'part') {
+          resSpans.forEach((sp, idx) => {
+            const nodes = [];
+            if (idx === 0 && prefixSpan) nodes.push(prefixSpan);
+            nodes.push(sp);
+            const isLast = idx === resSpans.length - 1;
+            if (isLast && notaEl) nodes.push(notaEl);
+            revealSteps.push({
+              nodes,
+              target: resEl,
+              formStep: resStepNum,
+              stepEnd: isLast,
+              onReveal: idx === 0 ? onResReveal : null
+            });
+          });
+        } else {
+          const allNodes = [];
+          if (prefixSpan) allNodes.push(prefixSpan);
+          allNodes.push(...resSpans);
+          if (notaEl) allNodes.push(notaEl);
+          revealSteps.push({
+            nodes: allNodes,
+            target: resWrap,
+            formStep: resStepNum,
+            stepEnd: true,
+            onReveal: onResReveal
+          });
+        }
       }
 
       studyCardArea.scrollTop = 0;
