@@ -951,7 +951,7 @@
 
     const LEVELS = [
       { id: 1, title: 'Evaluación', desc: 'Valores de verdad', example: 'p → q' },
-      { id: 5, title: 'Tablas de verdad', desc: 'Clasificar fórmulas', example: 'V · F' },
+      { id: 5, title: 'Tablas de verdad', desc: 'Clasificar fórmulas', example: '1 · 0' },
       { id: 2, title: 'Equivalencias', desc: 'Simplificar con leyes', example: '¬(p ∧ q)' },
       { id: 3, title: 'Deducción I', desc: 'Reglas de inferencia', example: 'MP, MT' },
       { id: 4, title: 'Deducción II', desc: 'Inferencia y equivalencias', example: 'DM, Cond' }
@@ -972,22 +972,22 @@
       },
       {
         titulo: 'Tablas de los conectivos',
-        texto: 'El valor de una fórmula compuesta depende del valor de sus partes.',
+        texto: 'El valor de una fórmula compuesta depende del valor de sus partes (1 = verdadero, 0 = falso).',
         tables: [
           {
             head: ['p', '¬p'],
             rows: [
-              ['V', 'F'],
-              ['F', 'V']
+              ['1', '0'],
+              ['0', '1']
             ]
           },
           {
             head: ['p', 'q', 'p ∧ q', 'p ∨ q', 'p → q', 'p ↔ q'],
             rows: [
-              ['V', 'V', 'V', 'V', 'V', 'V'],
-              ['V', 'F', 'F', 'V', 'F', 'F'],
-              ['F', 'V', 'F', 'V', 'V', 'F'],
-              ['F', 'F', 'F', 'F', 'V', 'V']
+              ['1', '1', '1', '1', '1', '1'],
+              ['1', '0', '0', '1', '0', '0'],
+              ['0', '1', '0', '1', '1', '0'],
+              ['0', '0', '0', '0', '1', '1']
             ]
           }
         ]
@@ -1520,7 +1520,7 @@
           const td = document.createElement('td');
           td.className = 'tt-var-cell' + (c === numVars - 1 ? ' tt-divider' : '');
           const isTrue = ((r >> (numVars - 1 - c)) & 1) === 0;
-          td.textContent = isTrue ? 'V' : 'F';
+          td.textContent = isTrue ? '1' : '0';
           tr.appendChild(td);
         }
 
@@ -1534,7 +1534,7 @@
           td.className = cls;
 
           if (isOp) {
-            td.textContent = tk.v[r];
+            td.textContent = (tk.v[r] === 'V' || tk.v[r] === '1') ? '1' : '0';
             const startHidden = tk.s > initialCols;
             if (startHidden) td.classList.add('lg-hidden');
             if (!opCols.has(tk.s)) opCols.set(tk.s, { tk, cells: [] });
